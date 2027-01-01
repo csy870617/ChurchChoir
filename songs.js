@@ -1,7 +1,7 @@
 import { getDocs, addDoc, deleteDoc, updateDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { songsCollection } from "./config.js";
 import { state } from "./state.js";
-import { isValidChoirLink, isValidYoutubeUrl, isValidJoongangArtUrl, normalizeUrl, openModalWithHistory, closeModalWithHistory, bindPressActions, setCollapsibleState, addUrlToHistory, getUrlHistory, addTitleToHistory, getTitleHistory, attachAutocomplete } from "./utils.js";
+import { isValidChoirLink, isValidYoutubeUrl, isValidJoongangArtUrl, normalizeUrl, openModalWithHistory, closeModalWithHistory, bindPressActions, setCollapsibleState, addUrlToHistory, getUrlHistory, addTitleToHistory, getTitleHistory, attachAutocomplete, setButtonBusy } from "./utils.js";
 import { performSearch } from "./search.js";
 
 const PART_KEYS = ['sop', 'alt', 'ten', 'bas'];
@@ -227,6 +227,7 @@ export async function saveSongLink() {
     const songId = state.currentSongId;
 
     isSavingSong = true;
+    setButtonBusy('#song-modal .btn-save', true);
     try {
         if (songId) {
             await updateDoc(doc(songsCollection, songId), { title, bookTitle, date, urls });
@@ -243,6 +244,7 @@ export async function saveSongLink() {
         return;
     } finally {
         isSavingSong = false;
+        setButtonBusy('#song-modal .btn-save', false);
     }
 
     Object.values(urls).forEach(addUrlToHistory);

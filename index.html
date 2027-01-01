@@ -21,10 +21,23 @@
     <meta property="og:image" content="https://csy870617.github.io/ChurchChoir/ad/thumbnail2.png">
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/variable/pretendardvariable.css">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 
     <script src="concise_data.js?v=4"></script>
-    <script type="module" src="main.js?v=7"></script>
+    <!-- 배포 직후 옛 파일과 새 파일이 섞이지 않도록 모든 모듈에 버전을 붙임. 배포할 때 v 숫자를 함께 올릴 것 -->
+    <script type="importmap">
+    { "imports": {
+        "./auth.js": "./auth.js?v=8",
+        "./board.js": "./board.js?v=8",
+        "./config.js": "./config.js?v=8",
+        "./search.js": "./search.js?v=8",
+        "./songs.js": "./songs.js?v=8",
+        "./state.js": "./state.js?v=8",
+        "./theme.js": "./theme.js?v=8",
+        "./utils.js": "./utils.js?v=8"
+    } }
+    </script>
+    <script type="module" src="main.js?v=8"></script>
     <script type="module">
         // 상단 곡 검색·테마 전환은 Firebase가 필요 없으므로 따로 연결해,
         // Firebase 스크립트를 불러오지 못하는 환경(네트워크 차단 등)에서도 동작하게 한다.
@@ -33,6 +46,7 @@
         import { closeModalWithHistory } from "./utils.js";
         window.searchAndRedirect = searchAndRedirect;
         window.toggleTheme = toggleTheme;
+        document.getElementById('btn-close-selection').addEventListener('click', closeModalWithHistory);
         document.addEventListener('keydown', (e) => { if (e.key === "Escape") closeModalWithHistory(); });
     </script>
 </head>
@@ -157,6 +171,9 @@
                 중복 곡 선택
             </h3>
             <div id="modal-options-list" class="modal-options"></div>
+            <div class="selection-footer">
+                <button type="button" id="btn-close-selection" class="btn-small btn-cancel">닫기</button>
+            </div>
         </div>
     </div>
 
@@ -166,7 +183,7 @@
             <p class="modal-desc">교회 이름, 성가대 이름, 비밀번호를 입력하세요.<br>새 연습실을 만들거나 기존 연습실에 입장할 수 있어요.</p>
             <input type="text" id="room-church" class="input-full" placeholder="교회 이름">
             <input type="text" id="room-choir" class="input-full" placeholder="성가대 이름">
-            <input type="password" id="room-pw" class="input-full" placeholder="비밀번호">
+            <input type="password" id="room-pw" class="input-full" placeholder="비밀번호" onkeydown="if(event.key === 'Enter' && !event.isComposing) { event.preventDefault(); loginRoom(); }">
             <div class="modal-footer-row">
                 <button type="button" class="btn-small btn-cancel" onclick="closeRoomModal()">닫기</button>
                 <div class="right-group">

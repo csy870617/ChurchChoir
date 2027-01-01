@@ -1,7 +1,7 @@
 import { getDocs, addDoc, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { groupsCollection } from "./config.js";
 import { state } from "./state.js";
-import { hashPassword, openModalWithHistory, closeModalWithHistory, copyToClipboard } from "./utils.js";
+import { hashPassword, openModalWithHistory, closeModalWithHistory, copyToClipboard, setButtonBusy } from "./utils.js";
 import { loadPosts, resetBoardView } from "./board.js";
 import { loadSongs } from "./songs.js";
 
@@ -98,6 +98,7 @@ export async function createRoom() {
     if (!church || !choir || !pw) { alert("교회 이름, 성가대 이름, 비밀번호를 모두 입력해주세요."); return; }
 
     isCreatingRoom = true;
+    setButtonBusy('#room-modal .btn-outline', true);
     try {
         const hashedPw = await hashPassword(pw);
         const snap = await getDocs(buildRoomQuery(hashedPw, church, choir));
@@ -122,6 +123,7 @@ export async function createRoom() {
         alert("연습실 생성 중 오류가 발생했습니다.");
     } finally {
         isCreatingRoom = false;
+        setButtonBusy('#room-modal .btn-outline', false);
     }
 }
 
@@ -135,6 +137,7 @@ export async function loginRoom() {
     if (!church || !choir || !pw) { alert("교회 이름, 성가대 이름, 비밀번호를 모두 입력해주세요."); return; }
 
     isLoggingIn = true;
+    setButtonBusy('#room-modal .btn-save', true);
     try {
         const hashedPw = await hashPassword(pw);
         const snap = await getDocs(buildRoomQuery(hashedPw, church, choir));
@@ -151,6 +154,7 @@ export async function loginRoom() {
         alert("입장 중 오류가 발생했습니다.");
     } finally {
         isLoggingIn = false;
+        setButtonBusy('#room-modal .btn-save', false);
     }
 }
 
@@ -161,11 +165,10 @@ export async function tryAutoLoginFromUrl() {
     const roomId = params.get('room');
     if (!roomId) return false;
 
-    // 링크를 다시 열어도 중복 시도되지 않도록 주소창에서 즉시 제거
-    history.replaceState({}, document.title, window.location.pathname);
-
     try {
         const docSnap = await getDoc(doc(groupsCollection, roomId));
+        // 확인이 끝나면 주소창에서 제거 (통신 오류일 때는 새로고침으로 다시 시도할 수 있게 남겨둠)
+        history.replaceState({}, document.title, window.location.pathname);
         if (!docSnap.exists()) {
             alert("초대 링크가 유효하지 않습니다. 성가대 대표에게 새 초대 링크를 요청해주세요.");
             return true;
@@ -173,6 +176,7 @@ export async function tryAutoLoginFromUrl() {
         applyRoomLogin(docSnap);
     } catch (e) {
         console.error(e);
+        alert("연습실에 입장하지 못했습니다. 네트워크 상태를 확인한 뒤 새로고침해주세요.");
     }
     return true;
 }
