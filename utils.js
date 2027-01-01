@@ -236,6 +236,29 @@ window.addEventListener('popstate', () => {
     modals.forEach(el => el.style.display = 'none');
 });
 
+// 정보를 보거나 고르기만 하는 팝업은 바깥(어두운 영역)을 눌러도 닫히게 한다.
+// 입력 팝업은 작성 중인 내용이 실수로 사라지지 않도록 제외한다.
+['selection-modal', 'play-modal'].forEach(id => {
+    const overlay = document.getElementById(id);
+    if (overlay) overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModalWithHistory();
+    });
+});
+
+// 저장·입장 처리 중임을 버튼에 표시하고, 끝나면 원래대로 되돌린다
+export function setButtonBusy(selector, busy) {
+    const btn = document.querySelector(selector);
+    if (!btn) return;
+    if (busy) {
+        btn.dataset.label = btn.textContent;
+        btn.textContent = '처리 중...';
+    } else if (btn.dataset.label) {
+        btn.textContent = btn.dataset.label;
+        delete btn.dataset.label;
+    }
+    btn.disabled = busy;
+}
+
 // 우클릭(데스크톱)/롱프레스(모바일)로 항목 관리 동작을 여는 헬퍼
 // 짧은 탭/클릭은 onTap, 길게 누르거나 우클릭하면 onLongPress를 호출한다
 export function bindPressActions(el, { onTap, onLongPress }) {
@@ -247,9 +270,10 @@ export function bindPressActions(el, { onTap, onLongPress }) {
         if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
     };
 
-    el.addEventListener('touchstart', () => {
+    el.addEventListener('touchstart', (e) => {
         longPressFired = false;
         clearPressTimer();
+        if (e.target.closest('a')) return; // 본문 링크는 브라우저 기본 메뉴(복사 등)를 그대로 사용
         pressTimer = setTimeout(() => {
             longPressFired = true;
             onLongPress();
@@ -261,9 +285,12 @@ export function bindPressActions(el, { onTap, onLongPress }) {
     el.addEventListener('touchcancel', clearPressTimer);
 
     el.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('a')) return;
         e.preventDefault();
         // 모바일에서 롱프레스로 이미 처리된 제스처는 contextmenu로 중복 실행되지 않도록 방지
-        if (longPressFired) { longPressFired = false; return; }
+        if (longPressFired) return;
+        // 안드로이드는 타이머보다 contextmenu가 먼저 올 수 있으므로 남은 타이머를 취소해 두 번 실행되지 않게 함
+        if (pressTimer) { clearPressTimer(); longPressFired = true; }
         onLongPress();
     });
 

@@ -1,7 +1,7 @@
 import { getDocs, addDoc, deleteDoc, updateDoc, doc, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { boardCollection } from "./config.js";
 import { state } from "./state.js";
-import { convertUrlsToLinks, bindPressActions } from "./utils.js";
+import { convertUrlsToLinks, bindPressActions, setButtonBusy } from "./utils.js";
 
 const POSTS_PER_PAGE = 5;
 
@@ -158,12 +158,19 @@ function createPostCard(post) {
     return div;
 }
 
+// 마지막으로 쓴 작성자 이름을 기억해 매번 다시 입력하지 않게 한다
+const AUTHOR_KEY = 'choir_last_author';
+
+function getLastAuthor() {
+    try { return localStorage.getItem(AUTHOR_KEY) || ''; } catch (e) { return ''; }
+}
+
 export function showWriteForm() {
     setBoardCollapsedUI(false); // 접혀 있어도 글쓰기 화면이 보이도록 펼침 (저장된 접힘 설정은 유지)
     document.getElementById('edit-mode-id').value = '';
     document.getElementById('write-title').value = '';
     document.getElementById('write-content').value = '';
-    document.getElementById('write-author').value = '';
+    document.getElementById('write-author').value = getLastAuthor();
     document.getElementById('btn-delete-post').style.display = 'none';
     document.getElementById('board-list').style.display = 'none';
     document.getElementById('btn-show-write').style.display = 'none';
@@ -201,6 +208,7 @@ export async function savePost() {
     if (content.length > MAX_CONTENT_LENGTH) { alert(`내용은 ${MAX_CONTENT_LENGTH}자 이하로 입력해주세요.`); return; }
 
     isSavingPost = true;
+    setButtonBusy('#board-write .btn-save', true);
     try {
         if (id) {
             // 수정 시에는 작성일(date)·groupId를 덮어쓰지 않고 내용만 갱신
@@ -213,11 +221,12 @@ export async function savePost() {
                 author,
                 date: new Date().toISOString()
             });
+            try { localStorage.setItem(AUTHOR_KEY, author); } catch (e) {}
             currentPage = 1; // 새 공지는 맨 앞(첫 페이지)에 오므로 첫 페이지로 이동
         }
         showBoardList();
     } catch (e) { console.error(e); alert("저장 중 오류가 발생했습니다."); }
-    finally { isSavingPost = false; }
+    finally { isSavingPost = false; setButtonBusy('#board-write .btn-save', false); }
 }
 
 export async function tryEditPost(id) {
@@ -234,8 +243,11 @@ export async function tryEditPost(id) {
             document.getElementById('board-list').style.display = 'none';
             document.getElementById('btn-show-write').style.display = 'none';
             document.getElementById('board-write').style.display = 'block';
+        } else {
+            alert("이미 삭제된 공지입니다.");
+            loadPosts(true);
         }
-    } catch (e) { console.error(e); }
+    } catch (e) { console.error(e); alert("공지를 불러오지 못했습니다. 네트워크 상태를 확인해주세요."); }
 }
 
 export async function deletePostFromForm() {
