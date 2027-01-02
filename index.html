@@ -21,23 +21,23 @@
     <meta property="og:image" content="https://csy870617.github.io/ChurchChoir/ad/thumbnail2.png">
 
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/variable/pretendardvariable.css">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
 
     <script src="concise_data.js?v=4"></script>
     <!-- 배포 직후 옛 파일과 새 파일이 섞이지 않도록 모든 모듈에 버전을 붙임. 배포할 때 v 숫자를 함께 올릴 것 -->
     <script type="importmap">
     { "imports": {
-        "./auth.js": "./auth.js?v=8",
-        "./board.js": "./board.js?v=8",
-        "./config.js": "./config.js?v=8",
-        "./search.js": "./search.js?v=8",
-        "./songs.js": "./songs.js?v=8",
-        "./state.js": "./state.js?v=8",
-        "./theme.js": "./theme.js?v=8",
-        "./utils.js": "./utils.js?v=8"
+        "./auth.js": "./auth.js?v=9",
+        "./board.js": "./board.js?v=9",
+        "./config.js": "./config.js?v=9",
+        "./search.js": "./search.js?v=9",
+        "./songs.js": "./songs.js?v=9",
+        "./state.js": "./state.js?v=9",
+        "./theme.js": "./theme.js?v=9",
+        "./utils.js": "./utils.js?v=9"
     } }
     </script>
-    <script type="module" src="main.js?v=8"></script>
+    <script type="module" src="main.js?v=9"></script>
     <script type="module">
         // 상단 곡 검색·테마 전환은 Firebase가 필요 없으므로 따로 연결해,
         // Firebase 스크립트를 불러오지 못하는 환경(네트워크 차단 등)에서도 동작하게 한다.
@@ -62,16 +62,9 @@
     </button>
 
     <main class="page">
-        <header class="hero">
-            <div class="mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="26" height="26">
-                    <path d="M9 18V5l12-2v13" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="6" cy="18" r="3" fill="white"/>
-                    <circle cx="18" cy="16" r="3" fill="white"/>
-                </svg>
-            </div>
+        <header class="f-banner">
             <h1>성가대 연습실</h1>
-            <p class="hero-subtitle">찬양곡 제목을 검색하면<br>중앙아트 파트연습실로 바로 이동해요</p>
+            <p>찬양곡 제목을 검색하면<br>파트연습실로 바로 이동해요</p>
         </header>
 
         <form class="search-bar" onsubmit="event.preventDefault(); searchAndRedirect(this);">
@@ -111,7 +104,7 @@
                 <div class="board-block-header">
                     <h3>공지사항</h3>
                     <div class="board-header-actions">
-                        <button type="button" id="btn-show-write" class="btn-write" onclick="showWriteForm()" aria-label="글쓰기">✏️</button>
+                        <button type="button" id="btn-show-write" class="btn-write" onclick="showWriteForm()" aria-label="글쓰기"><svg class="ui-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/></svg></button>
                         <button type="button" id="btn-toggle-board" class="btn-write" onclick="toggleBoardCollapse()" aria-label="공지사항 접기/펼치기">▾</button>
                     </div>
                 </div>
